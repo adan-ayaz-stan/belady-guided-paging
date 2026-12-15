@@ -1,0 +1,58 @@
+name: Belady Page Replacement CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build-test-and-audit:
+    name: Release Build, Unit Tests, Binary & SHM Audits
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync local Python venv (python/.venv)
+        run: uv sync --project python --dev
+
+      - name: Build native C/C++17 Release binaries
+        run: make build
+
+      - name: Run C++ unit tests & integration audits
+        run: make test-cpp test-integration
+
+  sanitizers:
+    name: ASan + UBSan + ThreadSanitizer (TSan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ASan+UBSan and TSan suites
+        run: make sanitizers
+
+  ml-parity-bench-and-report:
+    name: Offline Belady Training, 100k Parity, SLAs, Plots & Report
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Sync local Python venv (python/.venv)
+        run: uv sync --project python --dev
+
+      - name: Full end-to-end pipeline (traces -> train -> build -> bench -> plots -> test -> demo)
+        run: |
+          make build
+          make traces
+          make train
+          make build
+          make bench
+          make plots
+          if [ -f docs/report/template_cover.docx ]; then make report; fi
+          make test
+          make demo
