@@ -1,0 +1,31 @@
+# Build artifacts
+build/
+*.o
+*.d
+
+# Python / uv local virtual environment & caches
+.venv/
+python/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Generated traces, trained artifacts, raw benchmark outputs & golden binary vectors
+data/traces/
+data/models/
+results/raw/
+results/figures/
+tests/golden/
+*.btrace
+*.tmp
+
+# Personal study notes, course handouts, critiques, and generated Word reports (kept locally only)
+output/
+docs/PROPOSAL.md
+docs/PROJECT_REQUIREMENTS.md
+docs/VIVA_AND_STUDY_GUIDE.md
+docs/critique/
+docs/report/
+*.docx
+~$*.docx
